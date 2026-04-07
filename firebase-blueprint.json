@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A portfolio project",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Project title" },
+        "description": { "type": "string", "description": "Project description" },
+        "technologies": { "type": "array", "items": { "type": "string" }, "description": "Technologies used" },
+        "imageUrl": { "type": "string", "description": "URL to project image" },
+        "githubUrl": { "type": "string", "description": "GitHub repository URL" },
+        "liveUrl": { "type": "string", "description": "Live demo URL" },
+        "category": { "type": "string", "description": "Project category" },
+        "createdAt": { "type": "number", "description": "Timestamp of creation" }
+      },
+      "required": ["title", "description", "technologies", "imageUrl", "category", "createdAt"]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "A professional certification",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Certificate title" },
+        "issuer": { "type": "string", "description": "Issuing organization" },
+        "date": { "type": "string", "description": "Date of issuance" },
+        "imageUrl": { "type": "string", "description": "URL to certificate image" },
+        "link": { "type": "string", "description": "Link to verify credential" },
+        "createdAt": { "type": "number", "description": "Timestamp of creation" }
+      },
+      "required": ["title", "issuer", "date", "imageUrl", "createdAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "A user of the system",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "User's email" },
+        "role": { "type": "string", "enum": ["admin", "user"], "description": "User's role" },
+        "displayName": { "type": "string", "description": "User's display name" },
+        "photoURL": { "type": "string", "description": "User's photo URL" },
+        "createdAt": { "type": "number", "description": "Timestamp of creation" }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A contact form message",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Sender's name" },
+        "email": { "type": "string", "description": "Sender's email" },
+        "subject": { "type": "string", "description": "Message subject" },
+        "message": { "type": "string", "description": "Message content" },
+        "createdAt": { "type": "number", "description": "Timestamp of creation" }
+      },
+      "required": ["name", "email", "message", "createdAt"]
+    },
+    "Experience": {
+      "title": "Experience",
+      "description": "A professional work experience or internship",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "description": "Job title or role" },
+        "company": { "type": "string", "description": "Company or organization name" },
+        "period": { "type": "string", "description": "Duration of the experience" },
+        "location": { "type": "string", "description": "Work location" },
+        "description": { "type": "string", "description": "Detailed description of responsibilities" },
+        "type": { "type": "string", "description": "Type of employment (e.g., Internship, Full-time)" },
+        "link": { "type": "string", "description": "Link to offer letter or verification" },
+        "createdAt": { "type": "number", "description": "Timestamp of creation" }
+      },
+      "required": ["role", "company", "period", "location", "description", "type", "createdAt"]
+    }
+  },
+  "firestore": {
+    "projects": {
+      "schema": "Project",
+      "description": "Collection of portfolio projects"
+    },
+    "certificates": {
+      "schema": "Certificate",
+      "description": "Collection of professional certificates"
+    },
+    "experiences": {
+      "schema": "Experience",
+      "description": "Collection of professional work experiences"
+    },
+    "users": {
+      "schema": "User",
+      "description": "Collection of users and their roles"
+    },
+    "messages": {
+      "schema": "Message",
+      "description": "Collection of contact form messages"
+    }
+  }
+}

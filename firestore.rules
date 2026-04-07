@@ -1,0 +1,176 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: projects
+    // Document ID: auto-generated
+    // Fields:
+    //   - title: string (required, < 100 chars)
+    //   - description: string (required, < 1000 chars)
+    //   - technologies: list (required, < 20 items)
+    //   - imageUrl: string (required, valid URL)
+    //   - githubUrl: string (optional, valid URL)
+    //   - liveUrl: string (optional, valid URL)
+    //   - category: string (required, < 50 chars)
+    //   - createdAt: number (required)
+    //
+    // Collection: certificates
+    // Document ID: auto-generated
+    // Fields:
+    //   - title: string (required, < 100 chars)
+    //   - issuer: string (required, < 100 chars)
+    //   - date: string (required, < 50 chars)
+    //   - imageUrl: string (required, valid URL)
+    //   - link: string (optional, valid URL)
+    //   - createdAt: number (required)
+    //
+    // Collection: users
+    // Document ID: user UID
+    // Fields:
+    //   - email: string (required, valid email)
+    //   - role: string (required, 'admin' or 'user')
+    //   - displayName: string (optional)
+    //   - photoURL: string (optional)
+    //   - createdAt: number (required)
+    //
+    // Collection: messages
+    // Document ID: auto-generated
+    // Fields:
+    //   - name: string (required, < 100 chars)
+    //   - email: string (required, valid email)
+    //   - subject: string (optional, < 200 chars)
+    //   - message: string (required, < 5000 chars)
+    //   - createdAt: number (required)
+    //
+    // Collection: experiences
+    // Document ID: auto-generated
+    // Fields:
+    //   - role: string (required, < 100 chars)
+    //   - company: string (required, < 100 chars)
+    //   - period: string (required, < 50 chars)
+    //   - location: string (required, < 100 chars)
+    //   - description: string (required, < 2000 chars)
+    //   - type: string (required, < 50 chars)
+    //   - link: string (optional, valid URL)
+    //   - createdAt: number (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "zxllwork@gmail.com" && request.auth.token.email_verified == true) ||
+         (request.auth.token.email == "zaveriya.edu@gmail.com" && request.auth.token.email_verified == true) ||
+         request.auth.token.phone_number == "+919880844659");
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidUrl(url) {
+      return url is string && (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['title', 'description', 'technologies', 'imageUrl', 'category', 'createdAt']) &&
+             data.title is string && data.title.size() > 0 && data.title.size() < 100 &&
+             data.description is string && data.description.size() > 0 && data.description.size() < 1000 &&
+             data.technologies is list && data.technologies.size() < 20 &&
+             isValidUrl(data.imageUrl) &&
+             data.category is string && data.category.size() > 0 && data.category.size() < 50 &&
+             data.createdAt is number;
+    }
+
+    function isValidCertificate(data) {
+      return data.keys().hasAll(['title', 'issuer', 'date', 'imageUrl', 'createdAt']) &&
+             data.title is string && data.title.size() > 0 && data.title.size() < 100 &&
+             data.issuer is string && data.issuer.size() > 0 && data.issuer.size() < 100 &&
+             data.date is string && data.date.size() > 0 && data.date.size() < 50 &&
+             isValidUrl(data.imageUrl) &&
+             data.createdAt is number;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+             isValidEmail(data.email) &&
+             data.role in ['admin', 'user'] &&
+             data.createdAt is number;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['name', 'email', 'message', 'createdAt']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             isValidEmail(data.email) &&
+             data.message is string && data.message.size() > 0 && data.message.size() < 5000 &&
+             data.createdAt is number;
+    }
+
+    function isValidExperience(data) {
+      return data.keys().hasAll(['role', 'company', 'period', 'location', 'description', 'type', 'createdAt']) &&
+             data.role is string && data.role.size() > 0 && data.role.size() < 100 &&
+             data.company is string && data.company.size() > 0 && data.company.size() < 100 &&
+             data.period is string && data.period.size() > 0 && data.period.size() < 50 &&
+             data.location is string && data.location.size() > 0 && data.location.size() < 100 &&
+             data.description is string && data.description.size() > 0 && data.description.size() < 2000 &&
+             data.type is string && data.type.size() > 0 && data.type.size() < 50 &&
+             (!('link' in data) || isValidUrl(data.link)) &&
+             data.createdAt is number;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow create: if isAuthenticated() && isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == 'user';
+      allow update: if isAuthenticated() && (isAdmin() || (isOwner(userId) && request.resource.data.role == resource.data.role)) && isValidUser(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow read: if true; // Portfolio projects are public
+      allow create: if isAdmin() && isValidProject(request.resource.data);
+      allow update: if isAdmin() && isValidProject(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /certificates/{certId} {
+      allow read: if true; // Certificates are public
+      allow create: if isAdmin() && isValidCertificate(request.resource.data);
+      allow update: if isAdmin() && isValidCertificate(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /messages/{messageId} {
+      allow read: if isAdmin();
+      allow create: if isValidMessage(request.resource.data);
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /experiences/{expId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidExperience(request.resource.data);
+      allow update: if isAdmin() && isValidExperience(request.resource.data);
+      allow delete: if isAdmin();
+    }
+  }
+}

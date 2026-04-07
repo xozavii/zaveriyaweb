@@ -1,0 +1,8 @@
+{
+  "name": "Zaveriya's Web",
+  "description": "A futuristic, AI-powered portfolio for Zaveriya, featuring project management and AI generation tools.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
